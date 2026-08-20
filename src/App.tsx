@@ -307,7 +307,7 @@ function About() {
 
 function Contact() {
   const [copied, setCopied] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const timeoutRef = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(timeoutRef.current), [])
@@ -318,13 +318,39 @@ function Contact() {
     timeoutRef.current = window.setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const subject = encodeURIComponent(`${data.get('interest')} inquiry from ${data.get('name')}`)
-    const body = encodeURIComponent(`${data.get('message')}\n\nFrom: ${data.get('name')} (${data.get('email')})`)
-    setSent(true)
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+    const form = event.currentTarget
+    const data = new FormData(form)
+
+    if (data.get('website')) return
+
+    setSubmitState('sending')
+
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: data.get('name'),
+          email: data.get('email'),
+          interest: data.get('interest'),
+          message: data.get('message'),
+          _subject: `New portfolio inquiry: ${data.get('interest')}`,
+          _template: 'table',
+        }),
+      })
+
+      if (!response.ok) throw new Error('Submission failed')
+
+      setSubmitState('success')
+      form.reset()
+    } catch {
+      setSubmitState('error')
+    }
   }
 
   return (
@@ -378,11 +404,27 @@ function Contact() {
             Message
             <textarea name="message" placeholder="Tell me a little about the opportunity…" rows={4} required />
           </label>
-          <button className="button button-primary form-submit" type="submit">
-            {sent ? 'Opening your email client' : 'Send message'}
-            {sent ? <Check size={18} /> : <Send size={18} />}
+          <input
+            className="honeypot"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+          <button
+            className="button button-primary form-submit"
+            type="submit"
+            disabled={submitState === 'sending'}
+          >
+            {submitState === 'sending' ? 'Sending securely…' : submitState === 'success' ? 'Message sent' : 'Send message'}
+            {submitState === 'success' ? <Check size={18} /> : <Send size={18} />}
           </button>
-          <p>Your message stays in your email client. Nothing is stored by this site.</p>
+          <div className="form-feedback" aria-live="polite">
+            {submitState === 'success' && <p className="feedback-success">Message received. I&apos;ll get back to you soon.</p>}
+            {submitState === 'error' && <p className="feedback-error">The message couldn&apos;t be sent. Please email me directly instead.</p>}
+          </div>
+          <p>Delivered through FormSubmit. Please don&apos;t include passwords or sensitive information.</p>
         </form>
       </div>
     </section>
