@@ -910,3 +910,7 @@ a {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Transparent visualization sits above the original body background. */
+#root { isolation: isolate; }
+.portfolio-threat-background { position: fixed; z-index: -1; }

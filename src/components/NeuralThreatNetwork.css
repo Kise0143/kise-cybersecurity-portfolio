@@ -1,0 +1,33 @@
+.neural-network {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  isolation: isolate;
+}
+.neural-network-visual, .neural-network-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.neural-network-visual canvas { display: block; background: transparent !important; }
+.neural-network-controls {
+  position: fixed;
+  z-index: 60;
+  bottom: 12px;
+  left: 16px;
+  max-width: min(370px, calc(100% - 32px));
+  color: #d9f5ff;
+  font: 11px/1.6 var(--mono, monospace);
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
+  pointer-events: auto;
+}
+.neural-network-controls label { display: block; }
+.neural-network-controls select {
+  width: 100%; color: inherit; background: transparent; border: 1px solid #648899;
+  padding: 6px; border-radius: 4px; font: inherit; text-shadow: inherit;
+}
+.neural-network-controls option { color: CanvasText; }
+.neural-network-controls span { display: block; }
+.neural-network-controls:not(:focus-within):not(:hover) label,
+.neural-network-controls:not(:focus-within):not(:hover) select {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+}
+.neural-network-controls:focus-within select { outline: 2px solid #49d9ff; outline-offset: 3px; }
+
+.neural-network-fallback circle { filter: drop-shadow(0 0 .07px currentColor); }

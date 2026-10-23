@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowDownRight,
   ArrowRight,
@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { capabilities, learningQueue, profile } from './profile'
+const NeuralThreatNetwork = lazy(() => import('./components/NeuralThreatNetwork'))
 
 const navItems = [
   { label: 'Investigations', href: '#investigations' },
@@ -112,8 +113,8 @@ function Hero() {
           SOC candidate profile // 001
         </div>
         <h1>
-          I watch the signals
-          <span> others miss.</span>
+          Seeing Beyond the Surface
+          <span> of Cyber Threats</span>
         </h1>
         <p className="hero-lede">
           I&apos;m {profile.name}, an emerging blue-team analyst learning to detect threats,
@@ -452,6 +453,9 @@ export default function App() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <NeuralThreatNetwork className="portfolio-threat-background" />
+      </Suspense>
       <Header />
       <main id="main-content">
         <Hero />
